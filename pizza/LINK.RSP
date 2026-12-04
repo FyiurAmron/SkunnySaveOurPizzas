@@ -1,0 +1,2 @@
+/c /v- c0l.obj text1.obj text2.obj text3.obj text4.obj text5.obj text6.obj data1.obj+
+bss1.obj bss2.obj,pizza.exe,pizza.map,/v+ worx.lib /v+ clp.lib

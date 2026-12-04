@@ -1,0 +1,2 @@
+/c /v- c0l.obj gamdata1.obj text1.obj text2.obj text3.obj gamdata2.obj text4.obj text5.obj+
+text6.obj gamebss.obj bss2.obj,game.exe,game.map,/v+ worx.lib /v+ clp.lib

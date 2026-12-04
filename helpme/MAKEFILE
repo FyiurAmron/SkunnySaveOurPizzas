@@ -1,0 +1,21 @@
+# HELPME.EXE -- Borland C++ 3.0
+#
+# Build with Turbo Make 3.6:
+#
+#     make
+#
+# C0L.OBJ, CL.LIB and MATHL.LIB come from the normal large-model
+# library directory in the compiler installation.
+#
+# Tool locations and the common compiler flags are in ..\_lib\TOOLS.MAK.
+
+!include ..\_lib\TOOLS.MAK
+
+all: helpme.exe
+
+helpme.exe: helpme.c
+	$(CC) $(CFLAGS) $(LIBFLAGS) helpme.c
+
+clean:
+	if exist helpme.obj del helpme.obj
+	if exist helpme.exe del helpme.exe
