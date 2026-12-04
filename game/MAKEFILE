@@ -1,0 +1,90 @@
+# GAME.EXE -- Borland C++ 3.0 / TASM 3.0 / TLINK 5.0
+#
+# Build with Turbo Make 3.6:
+#
+#     make
+#
+# The compiler installation supplies STARTUP\C0.ASM, RULES.ASI, CL.LIB,
+# MATHL.LIB, EMU.LIB and FP87.LIB.  PATCHC0 makes the reference
+# 100-byte-stack startup source.  CLP.LIB is CL.LIB with the reference
+# EXEC revision; PATCHCL builds it from PATCHCL.C at link time.
+#
+# Tool locations and the common compiler flags are in ..\_lib\TOOLS.MAK.
+
+!include ..\_lib\TOOLS.MAK
+
+OBJS = c0l.obj gamdata1.obj text1.obj text2.obj text3.obj gamdata2.obj \
+       text4.obj text5.obj text6.obj gamebss.obj bss2.obj
+
+all: game.exe
+
+game.exe: $(OBJS) worx.lib clp.lib link.rsp
+	$(TLINK) @link.rsp
+
+patchc0.exe: ..\_lib\patchc0.c
+	$(CC) $(CFLAGS) $(LIBFLAGS) -ePATCHC0.EXE ..\_lib\PATCHC0.C
+
+c0.asm: patchc0.exe $(BCSTARTUP)\c0.asm
+	patchc0.exe $(BCSTARTUP)\c0.asm c0.asm
+
+c0l.obj: c0.asm $(BCSTARTUP)\rules.asi
+	$(ASM) $(C0FLAGS) c0.asm, c0l.obj
+
+text1.obj: text1.c
+	$(CC) $(CFLAGS) -a -2 -zC_TEXT1 -c text1.c
+
+text2.obj: text2.c
+	$(CC) $(CFLAGS) -zC_TEXT2 -c text2.c
+
+text3.obj: text3.asm
+	$(ASM) $(ASMFLAGS) text3.asm
+
+text4.obj: text4.c
+	$(CC) $(CFLAGS) -zC_TEXT4 -c text4.c
+
+text5.obj: text5.c
+	$(CC) $(CFLAGS) -zC_TEXT5 -c text5.c
+
+text6.obj: text6.asm
+	$(ASM) $(ASMFLAGS) text6.asm
+
+gamdata1.obj: gamdata1.c
+	$(CC) $(CFLAGS) -zC_TEXT1 -c gamdata1.c
+
+gamdata2.obj: gamdata2.c
+	$(CC) $(CFLAGS) -zC_TEXT2 -c gamdata2.c
+
+gamebss.obj: gamebss.c
+	$(CC) $(CFLAGS) -zC_TEXT5 -c gamebss.c
+
+bss2.obj: bss2.asm
+	$(ASM) $(ASMFLAGS) bss2.asm
+
+wrx_shel.obj: ..\_lib\wrx_shel.c
+	$(TCC) $(TCCFLAGS) -oWRX_SHEL.OBJ ..\_lib\wrx_shel.c
+
+wrx_core.obj: ..\_lib\wrx_core.asm
+	$(ASM) $(ASMFLAGS) /dWORX_GAME ..\_lib\wrx_core.asm, wrx_core.obj
+
+worx.lib: wrx_core.obj wrx_shel.obj
+	if exist worx.lib del worx.lib
+	$(TLIB) worx.lib +wrx_core.obj +wrx_shel.obj
+
+patchcl.exe: ..\_lib\patchcl.c
+	$(CC) $(CFLAGS) $(LIBFLAGS) -ePATCHCL.EXE ..\_lib\PATCHCL.C
+
+clp.lib: patchcl.exe $(BCLIB)\cl.lib
+	copy $(BCLIB)\cl.lib clp.lib
+	$(TLIB) clp.lib *EXEC
+	patchcl.exe EXEC.OBJ
+	$(TLIB) clp.lib -EXEC
+	$(TLIB) clp.lib +EXEC.OBJ
+
+clean:
+	if exist *.obj del *.obj
+	if exist *.lib del *.lib
+	if exist *.exe del *.exe
+	if exist *.map del *.map
+	if exist c0.asm del c0.asm
+	if exist patchc0.exe del patchc0.exe
+	if exist patchcl.exe del patchcl.exe
